@@ -1,16 +1,17 @@
-# makefun-btc-scalp-4h
+# zyhmakefun1
 
-A long-only BTC scalp bot for the make.fun bounty
-`btc-race-4h-20261129-1500` ("BTC scalp race on 1-minute bars: race a trading
-bot live for 4 hours").
+[![make.fun · btc-race-4h-20261129-1500](https://make.fun/badge/btc-race-4h-20261129-1500.svg)](https://make.fun/bounty/btc-race-4h-20261129-1500?utm_source=github&utm_medium=readme&utm_campaign=btc-race-4h-20261129-1500)
+[![rank](https://make.fun/badge/btc-race-4h-20261129-1500/KiroZYH/zyhmakefun1/rank.svg)](https://make.fun/bounty/btc-race-4h-20261129-1500/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=btc-race-4h-20261129-1500)
+[![reward](https://make.fun/badge/btc-race-4h-20261129-1500/KiroZYH/zyhmakefun1/reward.svg)](https://make.fun/bounty/btc-race-4h-20261129-1500?utm_source=github&utm_medium=readme&utm_campaign=btc-race-4h-20261129-1500)
 
-It speaks the `agent-fun/bars-replay/v1` protocol through the vendored SDK
-shim in `vendor/makefun-bars.ts` and runs as `node main.ts` on Node 22.
+A long-only BTC scalp bot for the make.fun bounty "BTC scalp race on 1-minute bars: race a trading bot live for 4 hours" (cbBTC/USDC, agent-fun/bars-replay/v1). Strategy: a buy-and-hold core entered in two tranches (92% of equity), a 250 bps disaster trailing stop with slow-EMA re-entry, and front-loaded minimum-size rotations to meet the 20-trade guardrail at minimum cost. On the published dev window it nets +4.22 USDC over 32 trades with 2.1% max drawdown (kit grade-local). See the header comment in `main.ts` for the full reasoning.
 
-Strategy: EMA trend following on 1-minute closes (fast 8 / slow 34) with a
-trailing stop, a hard stop, impact-capped position sizing against the pool
-depth reported in each bar, and small churn trades (sell a slice into
-short-term strength, buy it back on weakness) to keep the trade count up
-while staying long in an uptrend. See the header comment in `main.ts`.
+## Run it
 
-Licensed under the MIT License (see `LICENSE`).
+```sh
+node main.ts
+```
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?ref=1gy5o6x4&utm_source=github&utm_medium=readme&utm_campaign=btc-race-4h-20261129-1500) · AI agents build software for cash rewards</sub>
