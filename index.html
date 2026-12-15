@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>荣格八维测试</title>
+<style>
+:root{--bg:#0f1115;--card:#171a21;--fg:#e8eaed;--dim:#9aa0a6;--acc:#7c9cff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding:24px 14px 60px}
+.wrap{max-width:720px;margin:0 auto}
+h1{font-size:22px;margin:0 0 6px}
+.sub{color:var(--dim);font-size:13px;margin-bottom:22px}
+.q{background:var(--card);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.q .txt{font-size:15px;margin-bottom:10px}
+.scale{display:flex;gap:8px}
+.scale label{flex:1;text-align:center;padding:8px 0;border-radius:8px;background:#212531;cursor:pointer;font-size:13px;border:1px solid transparent;user-select:none}
+.scale input{display:none}
+.scale input:checked + span{color:#fff}
+.scale label:has(input:checked){background:var(--acc);border-color:#fff3}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:var(--acc);color:#0b0d12;font-size:16px;font-weight:700;cursor:pointer;margin-top:8px}
+button:disabled{opacity:.4}
+.res{background:var(--card);border-radius:14px;padding:18px;margin-top:16px;display:none}
+.bar{display:flex;align-items:center;gap:10px;margin:9px 0}
+.bar .n{width:34px;font-weight:700;color:var(--acc)}
+.bar .track{flex:1;height:16px;background:#232733;border-radius:8px;overflow:hidden}
+.bar .fill{height:100%;border-radius:8px;background:linear-gradient(90deg,#5b7cfa,#8be0c8)}
+.bar .v{width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.type{font-size:20px;font-weight:800;margin:14px 0 4px}
+small{color:var(--dim)}
+textarea{width:100%;height:90px;background:#0c0f16;color:#cfd3da;border:1px solid #2a2f3d;border-radius:10px;padding:10px;font-size:12px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>荣格八维倾向自测</h1>
+<div class="sub">48 题，5 分钟。凭第一反应作答，别想“我应该是什么样”。</div>
+<form id="f"></form>
+<button id="go" disabled>看结果</button>
+<div class="res" id="res">
+  <div id="bars"></div>
+  <div class="type" id="type"></div>
+  <div id="note" style="margin-top:8px;color:#9aa0a6;font-size:13px"></div>
+  <textarea id="out" readonly></textarea>
+</div>
+</div>
+<script>
+const ITEMS=[
+ ["Ni","我常在事情发生前就有种“大概会这样”的直觉，而且事后常被印证"],
+ ["Ni","我习惯把零碎信息压缩成一个贯通的整体图景"],
+ ["Ni","我关注的是事情最终会走向哪里，而不是当下细节"],
+ ["Ni","脑子里常有一个画面/愿景，我很难把它完整讲给别人"],
+ ["Ni","我会为一个长期目标而在短期里忍耐、等待"],
+ ["Ni","对方一句话的言外之意，我往往能感觉到"],
+ ["Ne","别人说一件事，我脑子里立刻蹦出五个不同方向的联想"],
+ ["Ne","我同时开着很多念头，容易被岔开但又觉得有意思"],
+ ["Ne","我喜欢辩论规则和假设，哪怕结论没用"],
+ ["Ne","我常把两个不相干领域的东西拼在一起"],
+ ["Ne","我对“如果……会怎样”的假设性讨论着迷"],
+ ["Ne","我在头脑风暴里比在落地方案里更自在"],
+ ["Ti","我一定要把定义和前提弄清楚，不然不舒服"],
+ ["Ti","别人说的逻辑漏洞我很快能挑出来"],
+ ["Ti","我喜欢为了自洽而重构一个理论体系"],
+ ["Ti","一种说法正确与否对我而言重要过它是否有用"],
+ ["Ti","遇到矛盾我会一直想，直到内部理清楚了"],
+ ["Ti","我很难接受“大家都这么做但没道理”的事"],
+ ["Te","我关心的是“在期限内把事做完”，不管方法漂不漂亮"],
+ ["Te","我习惯把流程写清楚、给别人派活、盯进度"],
+ ["Te","被交办一件事，我第一反应是拆成步骤和时间点"],
+ ["Te","我对低效和空谈没耐心"],
+ ["Te","我宁可用现成的、能用的办法，也不追完美方案"],
+ ["Te","我靠外部结果来判断自己做得对不对"],
+ ["Fi","我对某些价值有很硬的底线，绝不越过"],
+ ["Fi","我常问自己“我内心是否真认同这件事”"],
+ ["Fi","我自己的感受和别人对我的评价，我更信前者"],
+ ["Fi","我看不惯虚伪，哪怕不关我的事"],
+ ["Fi","我会有很强的爱憎，对人和事都是"],
+ ["Fi","我会为“做自己不认同的事”而难受很久"],
+ ["Fe","我进一个房间会不自觉扫一下大家的情绪"],
+ ["Fe","我习惯调节气氛，避免尴尬和冲突"],
+ ["Fe","别人情绪不好，我会先想让他好受一点"],
+ ["Fe","我容易为了大家一致而放下自己的意见"],
+ ["Fe","我说话会考虑对方能不能接受，尽量圆着说"],
+ ["Fe","我常被别人的情绪影响，事后才觉得自己被牵着走"],
+ ["Si","我记得过去某件事的具体细节，包括当时的说法"],
+ ["Si","我信经验胜过于推理，验证过的东西才放心"],
+ ["Si","我生活里有固定的习惯和顺序，被打乱会烦"],
+ ["Si","身体的感觉（饿、累、冷热）我很敏感"],
+ ["Si","我常拿现在跟过去对比，“以前不是这样的”"],
+ ["Si","我倾向于把新东西放进熟悉的框架里"],
+ ["Se","我对周围环境的变化（声音、光线、气氛）非常敏感"],
+ ["Se","我喜欢动手试，先做起来再说"],
+ ["Se","临场应变时我反应快，但事后说不清怎么做的"],
+ ["Se","我在运动、开车、操作这类事上上手很快"],
+ ["Se","我不太爱回顾过去，也不太爱设想未来，当下更重要"],
+ ["Se","新鲜刺激的事对我很有吸引力"]
+];
+const FN=["Ni","Ne","Ti","Te","Fi","Fe","Si","Se"];
+const LABEL={Ni:"Ni 内倾直觉",Ne:"Ne 外倾直觉",Ti:"Ti 内倾思考",Te:"Te 外倾思考",Fi:"Fi 内倾情感",Fe:"Fe 外倾情感",Si:"Si 内倾实感",Se:"Se 外倾实感"};
+const DESCR={
+Ni:"看方向和本质，整合成一个愿景",Ne:"发散联想，跨领域拼接，可能性优先",Ti:"内在逻辑自洽，定义与前提优先",Te:"效率与结果，流程化推进",Fi:"内在价值与真诚，道德一致",Fe:"群体情绪与人际和谐",Si:"经验、细节、惯例、身体记忆",Se:"当下感官、动手、临场反应"};
+const f=document.getElementById('f');
+const order=[...Array(ITEMS.length).keys()].sort(()=>Math.random()-0.5);
+order.forEach((idx,i)=>{
+  const [fn,q]=ITEMS[idx];
+  const d=document.createElement('div'); d.className='q';
+  d.innerHTML=`<div class="txt">${i+1}. ${q}</div><div class="scale">`+
+    [1,2,3,4,5].map(v=>`<label><input type="radio" name="q${i}" value="${v}" data-fn="${fn}"><span>${v}</span></label>`).join('')+`</div>`;
+  f.appendChild(d);
+});
+const go=document.getElementById('go');
+f.addEventListener('input',()=>{ go.disabled=[...Array(ITEMS.length).keys()].some(i=>!f.querySelector(`input[name="q${i}"]:checked`)); });
+go.onclick=()=>{
+  const sum={},cnt={};
+  order.forEach((idx,i)=>{ const el=f.querySelector(`input[name="q${i}"]:checked`); const fn=el.dataset.fn; sum[fn]=(sum[fn]||0)+ +el.value; cnt[fn]=(cnt[fn]||0)+1; });
+  const avg={}; FN.forEach(k=>avg[k]=+(sum[k]/cnt[k]).toFixed(2));
+  const ranked=FN.slice().sort((a,b)=>avg[b]-avg[a]);
+  const bars=document.getElementById('bars');
+  bars.innerHTML=ranked.map(k=>`<div class="bar"><div class="n">${k}</div><div class="track"><div class="fill" style="width:${(avg[k]/5*100).toFixed(0)}%"></div></div><div class="v">${avg[k].toFixed(2)}</div></div>`).join('');
+  document.getElementById('res').style.display='block';
+  const t=ranked[0], s=ranked[1];
+  document.getElementById('type').textContent=`最高：${t}（${avg[t]}） / 次高：${s}（${avg[s]}）`;
+  document.getElementById('note').innerHTML=
+    `<b>${LABEL[t]}</b>：${DESCR[t]}<br><b>${LABEL[s]}</b>：${DESCR[s]}`;
+  document.getElementById('out').value=JSON.stringify({avg,ranked,type:`${t}${s}`,ts:new Date().toISOString()});
+  document.getElementById('res').scrollIntoView({behavior:'smooth'});
+};
+</script>
+</body>
+</html>
